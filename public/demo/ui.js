@@ -8,9 +8,9 @@ window.settings = {
     forecastMBasis: 'blend',
     category1Only: false,
     projectFilterEnabled: false,
-    projectSkus: 'MLB-1001, AIC-2001, RSR-3001, SCB-4001, BPL-5001'
+    projectSkus: 'MBD-1001, AOC-2001, RSC-3001, SCC-4001, BPN-5001'
 };
-
+ 
 window.saveViewSelection = function() {
     const select = document.getElementById('buyerSelect');
     localStorage.setItem('lastBuyer', select ? select.value : '');
@@ -20,7 +20,7 @@ window.saveViewSelection = function() {
         localStorage.setItem('lastBuyerOptions', JSON.stringify(names));
     }
 };
-
+ 
 window.restoreViewSelection = function() {
     const savedCMs = JSON.parse(localStorage.getItem('lastCMs') || 'null');
     if (Array.isArray(savedCMs) && savedCMs.length) {
@@ -33,7 +33,7 @@ window.restoreViewSelection = function() {
         if (selectAll) selectAll.checked = allOn;
         if (typeof updateCMFilterLabel === 'function') updateCMFilterLabel();
     }
-
+ 
     const select = document.getElementById('buyerSelect');
     if (select && select.options.length <= 1) {
         let names = [];
@@ -48,13 +48,13 @@ window.restoreViewSelection = function() {
             });
         }
     }
-
+ 
     const savedBuyer = localStorage.getItem('lastBuyer') || '';
     if (select && savedBuyer && Array.from(select.options).some(o => o.value === savedBuyer)) {
         select.value = savedBuyer;
     }
 };
-
+ 
 window.normalizeRrFilter = function(val) {
     const v = String(val || '').replace(/≥/g, '>=').replace(/≤/g, '<=').trim();
     if (v === '>=0' || v === '0' || v === 'RR>=0') return '>=0';
@@ -62,7 +62,7 @@ window.normalizeRrFilter = function(val) {
     if (v === 'All' || v === 'ALL') return 'All';
     return '>=50';
 };
-
+ 
 window.updateOptimalHealthDesc = function() {
     const rangeEl = document.getElementById('optimalHealthRange');
     const rrEl = document.getElementById('optimalHealthRr');
@@ -80,7 +80,7 @@ window.updateOptimalHealthDesc = function() {
         else rrEl.textContent = '| RR ≥ 50';
     }
 };
-
+ 
 window.updateForecastMBasis = function(val) {
     window.settings.forecastMBasis = val || 'blend';
     localStorage.setItem('dashboardSettings', JSON.stringify(window.settings));
@@ -97,7 +97,7 @@ window.updateForecastMBasis = function(val) {
     }
     if (typeof saveLastResults === 'function') saveLastResults();
 };
-
+ 
 window.updateHealthBasis = function(val) {
     if (val === 'RR') val = 'KPI';
     window.settings.optimalHealthBasis = val;
@@ -107,9 +107,9 @@ window.updateHealthBasis = function(val) {
         window.calculateAllKPIs();
     }
 };
-
+ 
 window.projectSkuSet = new Set();
-
+ 
 window.updateProjectSkuSet = function() {
     window.projectSkuSet.clear();
     if (!window.settings.projectSkus) return;
@@ -119,7 +119,7 @@ window.updateProjectSkuSet = function() {
         if (trimmed) window.projectSkuSet.add(trimmed);
     });
 };
-
+ 
 window.isProjectExcludedSku = function(pn) {
     if (!window.settings || !window.settings.projectFilterEnabled) return false;
     if (!window.projectSkuSet || window.projectSkuSet.size === 0) return false;
@@ -135,7 +135,7 @@ window.isProjectExcludedSku = function(pn) {
     }
     return false;
 };
-
+ 
 let consolidatorWindow = null;
 window.openConsolidator = function(e) {
     e.preventDefault();
@@ -144,16 +144,16 @@ window.openConsolidator = function(e) {
     const left = Math.round(window.screenX + (window.outerWidth - width) / 2);
     const top = Math.round(window.screenY + (window.outerHeight - height) / 2);
     const features = `popup=yes,width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,menubar=no,toolbar=no,location=no,status=no`;
-
+ 
     if (consolidatorWindow && !consolidatorWindow.closed) {
         consolidatorWindow.focus();
         return;
     }
-
+ 
     consolidatorWindow = window.open('/demo/consolidate.html', 'PCBA_Consolidator', features);
     if (consolidatorWindow) consolidatorWindow.focus();
 };
-
+ 
 // ==================== DARK MODE PERSISTENCE ====================
 // Chart.js colours follow the theme (text, grid lines, doughnut slice borders)
 window.applyChartTheme = function() {
@@ -163,7 +163,7 @@ window.applyChartTheme = function() {
     Chart.defaults.borderColor = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)';
     Chart.defaults.elements.arc.borderColor = dark ? '#202124' : '#ffffff';
 };
-
+ 
 function initDarkMode() {
     const isDark = localStorage.getItem('darkMode') === 'true';
     if (isDark) {
@@ -173,7 +173,7 @@ function initDarkMode() {
     }
     window.applyChartTheme();
 }
-
+ 
 document.getElementById('darkModeToggle').addEventListener('click', () => {
     const isDark = document.body.classList.toggle('dark-mode');
     const darkModeText = document.getElementById('darkModeText');
@@ -185,12 +185,12 @@ document.getElementById('darkModeToggle').addEventListener('click', () => {
     window.applyChartTheme();
     if (typeof window.calculateAllKPIs === 'function') window.calculateAllKPIs();
 });
-
+ 
 function loadLastResults() {
     try {
         const saved = localStorage.getItem('lastKPIs');
         if (!saved) return;
-
+ 
         const last = JSON.parse(saved);
         
         const mappings = {
@@ -216,13 +216,13 @@ function loadLastResults() {
             'healthChartValue': 'healthChartValue',
             'healthChartDetail': 'healthChartDetail'
         };
-
+ 
         for (const [jsonKey, htmlId] of Object.entries(mappings)) {
             if (last[jsonKey] == null || last[jsonKey] === '') continue;
             const el = document.getElementById(htmlId);
             if (!el) continue;
             el.textContent = last[jsonKey];
-
+ 
             if (htmlId === 'poCoverageValue' && last[jsonKey] !== "—") {
                 const val = parseFloat(String(last[jsonKey]).replace(/,/g, ''));
                 el.style.color = val < 0 ? '#e74a3b' : '#1cc88a';
@@ -236,7 +236,7 @@ function loadLastResults() {
                 el.style.color = n > 0 ? '#e74a3b' : '#1cc88a';
             }
         }
-
+ 
         // Restores complex inner HTML values like Run Rate sub-labels
         if (last.fcstIndexPerc && document.getElementById('fcstIndexPercent')) {
             document.getElementById('fcstIndexPercent').innerHTML = last.fcstIndexPerc;
@@ -244,7 +244,7 @@ function loadLastResults() {
         if (last.rrIndexPerc && document.getElementById('rrIndexPercent')) {
             document.getElementById('rrIndexPercent').innerHTML = last.rrIndexPerc;
         }
-
+ 
         if (last.forecastMBasis) {
             window.settings.forecastMBasis = last.forecastMBasis;
             const mToggle = document.getElementById('forecastMBasisToggle');
@@ -264,7 +264,7 @@ function loadLastResults() {
             if (catToggle) catToggle.checked = window.settings.category1Only;
         }
         if (typeof window.updateOptimalHealthDesc === 'function') window.updateOptimalHealthDesc();
-
+ 
         if (last.selectedBuyer && document.getElementById('buyerSelect')) {
             const select = document.getElementById('buyerSelect');
             if (!Array.from(select.options).some(opt => opt.value === last.selectedBuyer)) {
@@ -275,18 +275,18 @@ function loadLastResults() {
             }
             select.value = last.selectedBuyer;
         }
-
+ 
     } catch (e) {
         console.error("Failed to load Last Results", e);
     }
 }
-
+ 
 function saveLastResults() {
     if ((typeof currentData === 'undefined' || currentData.length === 0) && 
         (typeof window.opoData === 'undefined' || window.opoData.length === 0)) {
         return; 
     }
-
+ 
     localStorage.setItem('lastKPIs', JSON.stringify({
         avgStock: document.getElementById('avgValue')?.textContent || "—",
         rowCount: document.getElementById('rowCount')?.textContent || "—",
@@ -318,15 +318,15 @@ function saveLastResults() {
     }));
     if (typeof window.saveHealthSnapshot === 'function') window.saveHealthSnapshot();
 }
-
+ 
 window.calculateAllKPIs = function() {
     // Always try aging PO if data is present
     if (typeof calculateAgingPO === 'function') calculateAgingPO();
-
+ 
     if (typeof currentData === 'undefined' || !currentData || currentData.length === 0) {
         return; 
     }
-
+ 
     if (typeof calculateStockIndexAverage === 'function') calculateStockIndexAverage();
     // aging already called above
     if (typeof calculateSalesForecastCoverage === 'function') calculateSalesForecastCoverage();
@@ -338,21 +338,21 @@ window.calculateAllKPIs = function() {
     
     if (typeof saveLastResults === 'function') saveLastResults();
 };
-
-
+ 
+ 
 // ==================== VIEW DETAILS LOGIC ====================
 function showBuyerDetails(mode) {
     const selectedBuyer = buyerSelect.value.trim();
     const displayBuyer = window.currentDisplayBuyer || selectedBuyer; 
     let items = [];
-
+ 
     currentData.forEach(row => {
         const buyerInRow = String(row["Buyer"] || row["Resp"] || "").trim();
-
+ 
         if (buyerInRow === selectedBuyer || 
             buyerInRow.toUpperCase() === selectedBuyer.toUpperCase() ||
             buyerInRow.toUpperCase().includes(selectedBuyer.toUpperCase())) {
-
+ 
             // Calculate total demand to determine the Top 10/20 list
             const totalDemand = (parseFloat(row["Overall Forecast M1"] || row["M1"] || 0) + 
                                 parseFloat(row["Overall Forecast M2"] || row["M2"] || 0) + 
@@ -360,10 +360,10 @@ function showBuyerDetails(mode) {
                                 parseFloat(row["Overall Forecast M4"] || row["M4"] || 0) + 
                                 parseFloat(row["Overall Forecast M5"] || row["M5"] || 0) + 
                                 parseFloat(row["Overall Forecast M6"] || row["M6"] || 0));
-
+ 
             const fcstIndex = parseFloat(row["Index For FCST"] || row["Stock Index (M)"] || 0);
             const rrIndex = parseFloat(row["Index for Sold RR"] || 0);
-
+ 
             items.push({
                 itemPN: row["Item P/N"] || row["P/N"] || "N/A",
                 site: row["Site"] || "N/A",
@@ -375,18 +375,18 @@ function showBuyerDetails(mode) {
             });
         }
     });
-
+ 
     // === STRICT SORTING: Matches the logic used in the KPI cards ===
     items.sort((a, b) => {
         if (b.totalDemand !== a.totalDemand) return b.totalDemand - a.totalDemand; // Highest Demand first
         if (b.fcstIndex !== a.fcstIndex) return b.fcstIndex - a.fcstIndex;         // Tie-breaker
         return a.itemPN.localeCompare(b.itemPN);                                     // Tie-breaker
     });
-
+ 
     // === SLICE BASED ON MODE ===
     // If 'health' mode (FCST/RR cards), slice to 10. Else, show all 20 for Avg Stock Index.
     const displayItems = (mode === 'health') ? items.slice(0, 10) : items.slice(0, 20);
-
+ 
     let html = `<thead><tr>
         <th>Item P/N</th>
         <th>Site</th>
@@ -396,12 +396,12 @@ function showBuyerDetails(mode) {
         <th>Index Sold RR</th> 
         <th>Overall B/O</th>
     </tr></thead><tbody>`;
-
+ 
     displayItems.forEach(item => {
         // Highlight logic (FCST >= 2, RR >= 3)
         const fcstColor = item.fcstIndex >= 2 ? "#1cc88a" : "#e74a3b";
         const rrColor = item.rrIndex >= 3 ? "#1cc88a" : "#e74a3b"; 
-
+ 
         html += `<tr>
             <td>${item.itemPN}</td>
             <td>${item.site}</td>
@@ -412,15 +412,15 @@ function showBuyerDetails(mode) {
             <td>${item.bo}</td>
         </tr>`;
     });
-
+ 
     if (displayItems.length === 0) {
         html += `<tr><td colspan="7" style="text-align:center;padding:30px;color:#666;">
             No items found for this buyer.
         </td></tr>`;
     }
-
+ 
     html += '</tbody>';
-
+ 
     // Update modal title dynamically
     document.getElementById('modalTitle').textContent = `${displayBuyer} - ${mode === 'health' ? 'Top 10 Health SKUs' : 'Top 20 Avg Stock SKUs'}`;
     
@@ -429,12 +429,12 @@ function showBuyerDetails(mode) {
     
     if (typeof saveModalTables === 'function') saveModalTables();
 }
-
+ 
 function showAvgStockDetails() {
     const selectedBuyer = buyerSelect.value.trim();
     const displayBuyer = selectedBuyer ? selectedBuyer : "All Buyers";
     let items = [];
-
+ 
     currentData.forEach(row => {
         const buyerInRow = String(row["Buyer"] || row["Resp"] || "").trim();
         
@@ -449,9 +449,9 @@ function showAvgStockDetails() {
                                 parseFloat(row["Overall Forecast M4"] || row["M4"] || 0) + 
                                 parseFloat(row["Overall Forecast M5"] || row["M5"] || 0) + 
                                 parseFloat(row["Overall Forecast M6"] || row["M6"] || 0));
-
+ 
             const monthlyRR = parseFloat(row["Monthly Sold RR"] || 0) || 0;
-
+ 
             items.push({
                 itemPN: row["Item P/N"] || "N/A",
                 buyer: buyerInRow || "N/A",
@@ -462,10 +462,10 @@ function showAvgStockDetails() {
             });
         }
     });
-
+ 
     items.sort((a, b) => b.totalDemand - a.totalDemand);
     const top20 = items.slice(0, 20).sort((a, b) => a.index - b.index);
-
+ 
     let html = `<thead><tr>
         <th>Item P/N</th>
         <th>Buyer</th>
@@ -486,14 +486,14 @@ function showAvgStockDetails() {
             <td class="numeric"><strong>${item.index.toFixed(2)}</strong></td>
         </tr>`;
     });
-
+ 
     document.getElementById('modalTitle').textContent = selectedBuyer ? 
         `${selectedBuyer} Top 20 Avg Stock Index SKUs` : 
         `Top 20 Avg Stock SKUs`;    
     document.getElementById('detailsTable').innerHTML = html + '</tbody>';
     document.getElementById('detailsModal').style.display = 'block';
 }
-
+ 
 // ==================== LAST UPLOAD DISPLAY ====================
 function updateLastUploadDisplay() {
     const lastUploadEl = document.getElementById('lastUploadInfo');
@@ -509,7 +509,7 @@ function updateLastUploadDisplay() {
         }
     }
 }
-
+ 
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Attach button listeners for all 3 cards
@@ -530,12 +530,12 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault(); 
         window.showRRDetails();
     });
-
+ 
     document.getElementById('viewInvHealthDetails')?.addEventListener('click', (e) => { 
         e.preventDefault(); 
         window.showInvHealthDetails();
     });
-
+ 
     document.getElementById('healthBasisToggle')?.addEventListener('change', (e) => {
         if (typeof window.updateHealthBasis === 'function') {
             window.updateHealthBasis(e.target.value);
@@ -560,7 +560,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePOCoverageSettingsUI();
         if (typeof currentData !== 'undefined' && currentData.length > 0) calculateAllKPIs();
     });
-
+ 
     document.getElementById('category1FilterToggle')?.addEventListener('change', (e) => {
         window.settings.category1Only = e.target.checked;
         localStorage.setItem('dashboardSettings', JSON.stringify(window.settings));
@@ -591,7 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof window.recalcAfterSettings === 'function') window.recalcAfterSettings();
         });
     });
-
+ 
     // 3. Fire Startup Sequence
     loadSettings();
     if (typeof window.restoreViewSelection === 'function') window.restoreViewSelection();
@@ -602,7 +602,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof loadPieChartData === 'function') loadPieChartData();
     if (typeof window.restoreBottomCharts === 'function') window.restoreBottomCharts();
 });
-
+ 
 // ==================== SETTINGS WITH LIVE DYNAMIC SLIDERS ====================
 function updatePOCoverageSettingsUI() {
     const isCQ3 = window.settings.poCoverageUseCQ3;
@@ -621,11 +621,11 @@ function updatePOCoverageSettingsUI() {
         poSlider.disabled = isCQ3;
         poSlider.style.opacity = isCQ3 ? "0.4" : "1";
     }
-
+ 
     const poDescEl = document.getElementById('poCoverageDesc');
     if (poDescEl) poDescEl.textContent = `Negative ${labelText} values`;
 }
-
+ 
 const SETTINGS_VERSION = 2; // v2: Inventory Health = 2-6M cover on the blended forecast
 function loadSettings() {
     const saved = localStorage.getItem('dashboardSettings');
@@ -638,20 +638,20 @@ function loadSettings() {
         window.settings.settingsVersion = SETTINGS_VERSION;
         ['lastKPIs', 'lastHealthByM', 'lastHealthChart'].forEach(k => localStorage.removeItem(k));
     }
-
+ 
     const localToggle = localStorage.getItem('localProjectFilterEnabled');
     if (localToggle !== null) window.settings.projectFilterEnabled = (localToggle === 'true');
     
     const webSkus = localStorage.getItem('webProjectSkus');
     if (webSkus !== null) window.settings.projectSkus = webSkus;
-
+ 
     const threshSlider = document.getElementById('forecastThreshold');
     const poSlider = document.getElementById('poCoveragePeriod');
     const cq3Toggle = document.getElementById('poCoverageUseCQ3');
     const projToggle = document.getElementById('projectFilterToggle');
     const projList = document.getElementById('projectSkuList');
     const rrFilterSetting = document.getElementById('rrCategoryFilterSetting');
-
+ 
     window.settings.rrFilterRange = window.normalizeRrFilter(window.settings.rrFilterRange || '>=50');
     if (rrFilterSetting) rrFilterSetting.value = window.settings.rrFilterRange;
     localStorage.setItem('dashboardSettings', JSON.stringify(window.settings));
@@ -671,14 +671,14 @@ function loadSettings() {
     if (document.getElementById('healthBasisToggle')) {
         document.getElementById('healthBasisToggle').value = window.settings.optimalHealthBasis || 'KPI';
     }
-
+ 
     const healthRadios = document.getElementsByName('invHealthType');
     if (healthRadios) {
         healthRadios.forEach(radio => { radio.checked = (radio.value === window.settings.invHealthType); });
     }
     const invDesc = document.getElementById('invHealthDesc');
     if (invDesc) invDesc.textContent = window.settings.invHealthType === 'mid' ? 'OH < 2M R/R' : 'OH ≥ 6M R/R';
-
+ 
     if (typeof updateProjectSkuSet === 'function') updateProjectSkuSet();
     if (document.getElementById('thresholdValue')) document.getElementById('thresholdValue').textContent = window.settings.forecastThreshold;
     if (typeof updatePOCoverageSettingsUI === 'function') updatePOCoverageSettingsUI();
@@ -689,7 +689,7 @@ function loadSettings() {
         healthBtn.textContent = b === 'RR' ? 'R/R' : b;
     }
 }
-
+ 
 window.saveSettings = function() {
     const cq3Toggle = document.getElementById('poCoverageUseCQ3');
     if (cq3Toggle) window.settings.poCoverageUseCQ3 = cq3Toggle.checked;
@@ -703,17 +703,17 @@ window.saveSettings = function() {
     const mCard = document.getElementById('forecastMBasisToggle');
     if (mCard) mCard.value = window.settings.forecastMBasis;
     if (typeof window.updateOptimalHealthDesc === 'function') window.updateOptimalHealthDesc();
-
+ 
     const threshSlider = document.getElementById('forecastThreshold');
     if (threshSlider) window.settings.forecastThreshold = parseInt(threshSlider.value, 10);
-
+ 
     const healthRadios = document.getElementsByName('invHealthType');
     if (healthRadios) {
         healthRadios.forEach(radio => {
             if (radio.checked) window.settings.invHealthType = radio.value;
         });
     }
-
+ 
     const projToggle = document.getElementById('projectFilterToggle');
     const projList = document.getElementById('projectSkuList');
     
@@ -725,15 +725,15 @@ window.saveSettings = function() {
         window.settings.projectSkus = projList.value;
         localStorage.setItem('webProjectSkus', projList.value);
     }
-
+ 
     if (typeof updateProjectSkuSet === 'function') updateProjectSkuSet();
-
+ 
     localStorage.setItem('dashboardSettings', JSON.stringify(window.settings));
     closeSettingsModal();
     
     window.recalcAfterSettings();
 };
-
+ 
 window.recalcAfterSettings = function() {
     if (typeof updateProjectSkuSet === 'function') updateProjectSkuSet();
     if (typeof applyCMFilter === 'function' && window.allRawData && window.allRawData.length) {
@@ -743,12 +743,12 @@ window.recalcAfterSettings = function() {
     if (typeof window.calculateAllKPIs === 'function') window.calculateAllKPIs();
     else if (typeof window.calculateOptimalHealth === 'function') window.calculateOptimalHealth();
 };
-
+ 
 function attachSliderListeners() {
     const threshSlider = document.getElementById('forecastThreshold');
     const poSlider = document.getElementById('poCoveragePeriod');
     const cq3Toggle = document.getElementById('poCoverageUseCQ3');
-
+ 
     if (threshSlider) {
         threshSlider.addEventListener('input', (e) => {
             const val = parseInt(e.target.value);
@@ -765,7 +765,7 @@ function attachSliderListeners() {
             if (currentData && currentData.length > 0) calculateAllKPIs();
         });
     }
-
+ 
     if (cq3Toggle) {
         cq3Toggle.addEventListener('change', (e) => {
             window.settings.poCoverageUseCQ3 = e.target.checked;
@@ -774,31 +774,31 @@ function attachSliderListeners() {
         });
     }
 }
-
+ 
 function openSettingsModal() {
     loadSettings();
     document.getElementById('settingsModal').style.display = 'block';
 }
-
+ 
 function closeSettingsModal() {
     document.getElementById('settingsModal').style.display = 'none';
 }
-
+ 
 if (document.getElementById('settingsBtn')) {
     document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
 }
-
+ 
 // ==================== RENDER TABLE ====================
 function renderTable(data) {
     const table = document.getElementById('dataTable');
     if (!table) return;
     table.innerHTML = '';
     if (!data.length) return;
-
+ 
     let html = '<thead><tr>';
     Object.keys(data[0]).forEach(key => html += `<th>${key}</th>`);
     html += '</tr></thead><tbody>';
-
+ 
     data.slice(0, 150).forEach(row => {
         html += '<tr>';
         Object.values(row).forEach(val => html += `<td>${val}</td>`);
@@ -807,7 +807,7 @@ function renderTable(data) {
     html += '</tbody>';
     table.innerHTML = html;
 }
-
+ 
 // ==================== MODAL TABLE PERSISTENCE ====================
 function saveModalTables() {
     const tableEl = document.getElementById('detailsTable');
@@ -818,7 +818,7 @@ function saveModalTables() {
         localStorage.setItem('lastModalTitle', titleEl ? titleEl.textContent : "");
     }
 }
-
+ 
 function loadModalTables() {
     const savedContent = localStorage.getItem('lastModalContent');
     const savedTitle = localStorage.getItem('lastModalTitle');
@@ -830,13 +830,13 @@ function loadModalTables() {
         if (titleEl && savedTitle) titleEl.textContent = savedTitle;
     }
 }
-
+ 
 function closeModal() {
     const modalEl = document.getElementById('detailsModal');
     if (modalEl) modalEl.style.display = 'none';
 }
 window.closeModal = closeModal;
-
+ 
 document.addEventListener('mousedown', function(e) {
     document.querySelectorAll('.modal').forEach(modal => {
         if (modal.style.display === 'block' && e.target === modal) {
@@ -850,7 +850,7 @@ document.addEventListener('keydown', function(e) {
         if (modal.style.display === 'block') modal.style.display = 'none';
     });
 });
-
+ 
 // ==================== PIE CHART ADD BACK ====================
 window.savePieChartData = function(balanced, short, excess) {
     localStorage.setItem('lastPieChart', JSON.stringify({ 
@@ -859,7 +859,7 @@ window.savePieChartData = function(balanced, short, excess) {
         excess: excess 
     }));
 };
-
+ 
 window.loadPieChartData = function() {
     const saved = localStorage.getItem('lastPieChart');
     if (saved && typeof renderStockBOChart === 'function') {
@@ -868,11 +868,11 @@ window.loadPieChartData = function() {
         renderStockBOChart(data.balanced, data.short, data.excess);
     }
 };
-
+ 
 window.savePOChartData = function(labels, data, title) {
     localStorage.setItem('lastPOChart', JSON.stringify({ labels: labels || [], data: data || [], title: title || 'Negative PO Coverage' }));
 };
-
+ 
 window.loadPOChartData = function() {
     const saved = localStorage.getItem('lastPOChart');
     if (!saved || typeof renderPOCoverageChart !== 'function') return;
@@ -881,7 +881,7 @@ window.loadPOChartData = function() {
         renderPOCoverageChart(d.labels || [], d.data || [], d.title || 'Negative PO Coverage');
     } catch (e) {}
 };
-
+ 
 window.saveHealthChartData = function(dataArr, buyerName, basis) {
     localStorage.setItem('lastHealthChart', JSON.stringify({
         dataArr: dataArr || [0, 0, 0, 0, 0],
@@ -892,7 +892,7 @@ window.saveHealthChartData = function(dataArr, buyerName, basis) {
         window.saveHealthSnapshot(dataArr);
     }
 };
-
+ 
 window.getHealthSnapshots = function() {
     try {
         return JSON.parse(localStorage.getItem('lastHealthByM') || '{}') || {};
@@ -900,7 +900,7 @@ window.getHealthSnapshots = function() {
         return {};
     }
 };
-
+ 
 window.saveHealthSnapshot = function(dataArr) {
     const key = window.settings?.forecastMBasis || 'blend';
     const all = window.getHealthSnapshots();
@@ -916,7 +916,7 @@ window.saveHealthSnapshot = function(dataArr) {
     };
     localStorage.setItem('lastHealthByM', JSON.stringify(all));
 };
-
+ 
 window.applyHealthSnapshot = function(key) {
     const snap = window.getHealthSnapshots()[key || window.settings?.forecastMBasis || 'blend'];
     if (!snap) return false;
@@ -934,7 +934,7 @@ window.applyHealthSnapshot = function(key) {
     }
     return true;
 };
-
+ 
 window.loadHealthChartData = function() {
     const saved = localStorage.getItem('lastHealthChart');
     if (!saved || typeof window.renderOptimalHealthChart !== 'function') return;
@@ -943,12 +943,12 @@ window.loadHealthChartData = function() {
         window.renderOptimalHealthChart(d.dataArr || [0, 0, 0, 0, 0], d.buyerName || '', d.basis || 'KPI');
     } catch (e) {}
 };
-
+ 
 // window.restoreBottomCharts = function() {
 //     const buyer = (document.getElementById('buyerSelect')?.value || localStorage.getItem('lastBuyer') || '').trim();
 //     const poChartCard = document.getElementById('poChartCard');
 //     const healthChartCard = document.getElementById('healthChartCard');
-
+ 
 //     if (buyer) {
 //         if (poChartCard) poChartCard.classList.add('hidden-card');
 //         if (healthChartCard) healthChartCard.classList.remove('hidden-card');
@@ -971,7 +971,7 @@ window.restoreBottomCharts = function() {
         if (typeof window.loadHealthChartData === 'function') window.loadHealthChartData();
     }
 };
-
+ 
 // ==================== RESET DASHBOARD ====================
 function resetDashboard() {
     if (confirm("This will clear ALL saved data. Would you like to continue?")) {
@@ -980,13 +980,13 @@ function resetDashboard() {
         window.location.reload();
     }
 }
-
+ 
 document.addEventListener('DOMContentLoaded', () => {
     loadSettings();
     loadLastResults();      // Load first
     loadModalTables();      // Load saved modals
     initDarkMode();
-
+ 
     // Mark initial load complete AFTER loading saved data
     setTimeout(() => {
         isInitialLoad = false;
@@ -995,7 +995,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 500);
 });
-
+ 
 // ==================== UNIVERSAL SEARCH & SORT ====================
 window.attachTableSort = function() {
     const table = document.getElementById('detailsTable');
@@ -1003,11 +1003,11 @@ window.attachTableSort = function() {
     const headers = table.querySelectorAll('thead th');
     const tbody = table.querySelector('tbody');
     if (!tbody) return;
-
+ 
     let sortCol = -1;
     let sortAsc = true;
     const noSortCols = ['Action', 'Save', 'Remark / Action', 'Reason'];
-
+ 
     headers.forEach((th, index) => {
         const headerText = th.textContent.trim();
         if (!noSortCols.includes(headerText) && !th.querySelector('.sort-icon')) {
@@ -1019,47 +1019,47 @@ window.attachTableSort = function() {
             th.addEventListener('click', () => {
                 const rows = Array.from(tbody.querySelectorAll('tr'));
                 if (rows.length === 0 || (rows.length === 1 && rows[0].cells.length === 1)) return;
-
+ 
                 sortAsc = (sortCol === index) ? !sortAsc : true;
                 sortCol = index;
-
+ 
                 headers.forEach(h => {
                     const icon = h.querySelector('.sort-icon');
                     if (icon) icon.innerHTML = '↕';
                 });
                 const activeIcon = th.querySelector('.sort-icon');
                 if (activeIcon) activeIcon.innerHTML = sortAsc ? '↑' : '↓';
-
+ 
                 rows.sort((a, b) => {
                     let aText = a.cells[index]?.textContent.trim() || '';
                     let bText = b.cells[index]?.textContent.trim() || '';
                     if (aText === '—' || aText === 'N/A') aText = '';
                     if (bText === '—' || bText === 'N/A') bText = '';
-
+ 
                     let aClean = aText.replace(/[^0-9.-]+/g, "");
                     let bClean = bText.replace(/[^0-9.-]+/g, "");
                     let aNum = parseFloat(aClean);
                     let bNum = parseFloat(bClean);
                     let isNum = !isNaN(aNum) && !isNaN(bNum) && aClean !== "" && bClean !== "";
-
+ 
                     if (isNum) return sortAsc ? aNum - bNum : bNum - aNum;
                     return sortAsc ? aText.localeCompare(bText) : bText.localeCompare(aText);
                 });
-
+ 
                 tbody.append(...rows);
             });
         }
     });
 };
-
+ 
 window.attachModalSearch = function() {
     const searchInput = document.getElementById('modalSearch');
     if (!searchInput) return;
     searchInput.value = '';
-
+ 
     const newSearch = searchInput.cloneNode(true);
     searchInput.parentNode.replaceChild(newSearch, searchInput);
-
+ 
     newSearch.addEventListener('input', function(e) {
         const term = e.target.value.toLowerCase();
         const tbody = document.querySelector('#detailsTable tbody');
@@ -1073,7 +1073,7 @@ window.attachModalSearch = function() {
         });
     });
 };
-
+ 
 // Bind observer to auto-apply sort/search when tables are drawn
 document.addEventListener('DOMContentLoaded', () => {
     const detailsTable = document.getElementById('detailsTable');
@@ -1087,17 +1087,17 @@ document.addEventListener('DOMContentLoaded', () => {
         observer.observe(detailsTable, { childList: true });
     }
 });
-
+ 
 document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('fileInput');
     const dropZone = document.querySelector('.data-control-toolbar') || document.querySelector('.custom-file-upload-btn');
     if (!input || !dropZone) return;
-
+ 
     function highlight(on) {
         dropZone.style.outline = on ? '2px dashed #4e73df' : '';
         dropZone.style.outlineOffset = on ? '4px' : '';
     }
-
+ 
     ['dragenter', 'dragover'].forEach(evt => {
         dropZone.addEventListener(evt, (e) => {
             e.preventDefault();
@@ -1105,7 +1105,7 @@ document.addEventListener('DOMContentLoaded', () => {
             highlight(true);
         });
     });
-
+ 
     ['dragleave', 'drop'].forEach(evt => {
         dropZone.addEventListener(evt, (e) => {
             e.preventDefault();
@@ -1113,7 +1113,7 @@ document.addEventListener('DOMContentLoaded', () => {
             highlight(false);
         });
     });
-
+ 
     dropZone.addEventListener('drop', (e) => {
         const file = e.dataTransfer.files && e.dataTransfer.files[0];
         if (!file) return;

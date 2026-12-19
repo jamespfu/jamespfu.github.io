@@ -205,7 +205,7 @@
 
                     # ===================== GLOBAL PCBA =====================
                     xls = pd.ExcelFile(io.BytesIO(global_bytes.tobytes()))
-                    tabs = [t for t in xls.sheet_names if t in ['AIC', 'BPL', 'MLB', 'RSR', 'SCB', 'SWB']]
+                    tabs = [t for t in xls.sheet_names if t in ['AOC', 'BPN', 'MBD', 'MCP', 'RSC']]
 
                     all_data = []
                     for tab in tabs:
