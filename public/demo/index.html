@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="/demo/main.css" rel="stylesheet">
+    <title>Demo PCBA Dashboard</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+    <link rel="icon" href="/demo/img/favicon_0.ico" type="image/vnd.microsoft.icon" />
+    <style>
+        .dashboard-two-col {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            margin: 25px 0;
+            align-items: stretch;
+        }
+        .dashboard-two-col > .bottom-card {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+        }
+        .dashboard-full-row {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 25px 0;
+        }
+        @media (max-width: 900px) {
+            .dashboard-two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <div class="header-left">
+                <div class="red-dot"></div>
+                <span class="brand-text">Bastrop Co.</span>
+                <span class="divider">|</span>
+                <h1>PCBA Team Dashboard</h1>
+            </div>
+            
+            <div class="header-right">
+                <!-- CM Filter -->
+                <div class="cm-filter-wrapper">
+                    <button id="cmFilterBtn" class="header-btn cm-filter-btn" onclick="toggleCMDropdown()">
+                        <span id="cmFilterLabel">All CMs</span>
+                        <span id="cmChevron" style="margin-left: 6px;">▼</span>
+                    </button>
+                    
+                    <div id="cmDropdown" class="cm-dropdown">
+                        <div class="cm-option cm-select-all">
+                            <input type="checkbox" id="cmSelectAll" checked onchange="handleCMSelectAll(this)">
+                            <label for="cmSelectAll"><strong>Select All CMs</strong></label>
+                        </div>
+                        <div class="cm-divider"></div>
+                        
+                        <div class="cm-option">
+                            <input type="checkbox" class="cm-checkbox" value="ALPHA" checked onchange="handleCMChange()">
+                            <label>HOPPER</label>
+                        </div>
+                        <div class="cm-option">
+                            <input type="checkbox" class="cm-checkbox" value="BETA" checked onchange="handleCMChange()">
+                            <label>BLACKWELL</label>
+                        </div>
+                        <div class="cm-option">
+                            <input type="checkbox" class="cm-checkbox" value="GAMMA" checked onchange="handleCMChange()">
+                            <label>GRACE</label>
+                        </div>
+                        <div class="cm-option">
+                            <input type="checkbox" class="cm-checkbox" value="DELTA" checked onchange="handleCMChange()">
+                            <label>RUBIN</label>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Buyer Selector -->
+                <div class="user-selector">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="person-icon">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <select id="buyerSelect" class="buyer-dropdown-styled">
+                        <option value="">Upload to Select Buyer</option>
+                    </select>
+                </div>
+
+                <button id="darkModeToggle" class="header-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="moon-icon">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <span id="darkModeText">Dark mode</span>
+                </button>
+
+                <button id="settingsBtn" class="header-btn icon-btn" title="Settings">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="last-upload" style="color:red; font-weight: 700">*This demo site uses synthetic data and is not connected to live MRP/ERP or database.</div>
+        <div class="last-upload" id="lastUploadInfo">Synthetic demo data preloaded</div>
+
+        <!-- 8 KPI Cards Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card accent-blue">
+                <h3>PO Coverage</h3>
+                <p id="poCoverageDesc">Negative CQ3 values</p>
+                <div class="kpi-value" id="poCoverageValue">—</div>
+                <div class="kpi-change" id="poCoverageSKUs">— SKUs</div>
+                <a href="#" class="kpi-link" id="viewPOCoverageDetails">View Details →</a>
+            </div>
+
+            <div class="kpi-card accent-blue">
+                <h3>Sales Unforecasted B/O</h3>
+                <p>B/O &gt; rolling 12M FCST</p>
+                <div class="kpi-value" id="unforecastedBOValue">—</div>
+                <div class="kpi-change" id="unforecastedBOSKUs">—</div>
+                <a href="#" class="kpi-link" id="viewUnforecastedBODetails">View Details →</a>
+            </div>
+
+            <div class="kpi-card accent-blue">
+                <h3>Inventory Coverage</h3>
+                <p id="invHealthDesc">OH &ge; 6M R/R</p>
+                <div class="kpi-value" id="invHealthValue">—%</div>
+                <div class="kpi-change" style="background: rgba(0,0,0,0.04); color: #5a5c69;" id="invHealthSKUs">— / — SKUs</div>
+                <a href="#" id="viewInvHealthDetails" class="kpi-link">View Details →</a>
+            </div>
+
+            <div class="kpi-card accent-blue health-kpi-card" style="position:relative;">
+                <select id="healthMetricToggle" class="kpi-toggle-select" 
+        style="position:absolute; top:18px; right:16px; z-index:2;"
+        onchange="if(typeof window.setHealthMetric==='function') window.setHealthMetric(this.value)">
+                    <option value="pct" selected>% Healthy</option>
+                    <option value="dio">DIO ≤ 90d</option>
+                </select>
+                <h3>Inventory Health</h3>
+                <p id="optimalHealthDesc" class="health-def-line">
+                    <span id="optimalHealthRange">Cover 2M to 6M</span>
+                    <span id="optimalHealthPer">per</span>
+                    <select id="forecastMBasisToggle" class="kpi-toggle-select" onchange="if(typeof updateForecastMBasis==='function') updateForecastMBasis(this.value)">
+                        <option value="m3">M1-M3</option>
+                        <option value="m6">M1-M6</option>
+                        <option value="blend" selected>Blend</option>
+                    </select>
+                    <span id="optimalHealthRr"> (RR ≥ 50)</span>
+                </p>
+                <div class="kpi-value" id="optimalHealthValue">—%</div>
+                <div class="kpi-change" id="optimalHealthSKUs">— / — SKUs</div>
+                <a href="#" id="viewOptimalHealthDetails" class="kpi-link">View Details →</a>
+            </div>
+
+            <div class="kpi-card accent-blue">
+                <h3>Run Rate Coverage</h3>
+                <p>Total Stock VS 3M R/R</p>
+                <div class="kpi-value" id="rrIndexAvgValue">—%</div>
+                <div class="kpi-change" style="background: rgba(0,0,0,0.04); color: #5a5c69;" id="rrIndexPercent">Avg Index: —</div>
+                <a href="#" id="viewRRDetails" class="kpi-link">View Details →</a>
+            </div>
+            
+            <div class="kpi-card accent-blue">
+                <h3>Sales Forecast Coverage</h3>
+                <p>Total Stock VS 3M Sales FCST</p>
+                <div class="kpi-value" id="salesForecastValue">—</div>
+                <div class="kpi-change" id="salesForecastSKUs">— SKUs</div>
+                <a href="#" id="viewSalesForecastDetails" class="kpi-link">View Details →</a>
+            </div>
+
+            <div class="kpi-card accent-blue">
+                <h3>Avg Stock Index (M)</h3>
+                <p><span id="buyerNameDisplay">—</span></p>
+                <div class="kpi-value" id="avgValue">—</div>
+                <div class="kpi-change" style="background: rgba(0,0,0,0.04); color: #5a5c69;" id="rowCount">—</div>
+                <a href="#" id="viewAvgDetails" class="kpi-link">View Details →</a>
+            </div>
+
+            <div class="kpi-card accent-blue">
+                <h3>Aging PO</h3>
+                <p>PO create date > 6M</p>
+                <div class="kpi-value" id="agingPOValue">—</div>
+                <div class="kpi-change" id="agingPOSKUs">— SKUs ≥ 9M</div>
+                <a href="#" id="viewAgingPODetails" class="kpi-link">View Details →</a>
+            </div>
+        </div>
+
+        <!-- Row 1: Follow-up BO Take Action + Inventory Health Chart (50/50) -->
+        <div class="dashboard-two-col">
+            <div class="kpi-card bottom-card" style="text-align: center; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3>Follow-up: BO Take Action</h3>
+                    <p>Stock &ge; B/O qty and B/O past due: push out to customers</p>
+                    <div class="kpi-value" id="boCoverageValue">—</div>
+                    <div class="kpi-change" id="boCoverageDetail">Past-due B/O with stock: — | Total BO SKU: —</div>
+                    <a href="#" class="kpi-link" id="viewBOCoverageDetails">View Details →</a>
+                </div>
+                <div style="margin-top: 20px; height: 240px; position: relative;">
+                    <canvas id="stockBOChart"></canvas>
+                </div>
+            </div>
+
+            <div class="kpi-card bottom-card" id="healthChartCard" style="text-align: center; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3>Inventory Health</h3>
+                    <p id="healthChartBuyerName">—</p>
+                    <div class="kpi-value" id="healthChartValue">—</div>
+                    <div class="kpi-change" id="healthChartDetail">Critical SKUs: — | Total SKUs: —</div>
+                    <a href="#" class="kpi-link" id="viewHealthChartDetails">View Details →</a>
+                </div>
+                <div style="margin-top: 20px; height: 240px; position: relative;">
+                    <canvas id="optimalHealthChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Negative PO Coverage + Median DIO by Category (50/50) -->
+        <div class="dashboard-two-col">
+            <div class="kpi-card bottom-card" id="poChartCard" style="text-align: center;">
+                <h3 id="poChartTitle">Negative PO Coverage</h3>
+                <p id="poChartDesc">SKUs with negative target coverage</p>
+                <div style="margin-top: 20px; height: 320px; position: relative;">
+                    <canvas id="poCoverageChart"></canvas>
+                </div>
+            </div>
+
+            <div class="kpi-card bottom-card" style="text-align: center;">
+                <h3>Median DIO by Category</h3>
+                <p>Days of inventory outstanding by category</p>
+                <div style="margin-bottom:12px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                    <label style="font-size:0.9rem;">CM:
+                        <select id="dioCmSelect" style="padding:5px 10px; border-radius:4px; border:1px solid #c5c9d0; margin-left:4px;"
+                                onchange="if(typeof renderDioItr==='function') renderDioItr()">
+                            <option value="ALL">All CMs</option>
+                            <option value="ALPHA">HOPPER</option>
+                            <option value="BETA">BLACKWELL</option>
+                            <option value="GAMMA">GRACE</option>
+                            <option value="DELTA">RUBIN</option>
+                        </select>
+                    </label>
+                    <label style="font-size:0.9rem;">View:
+                        <select id="dioPeriodSelect" style="padding:5px 10px; border-radius:4px; border:1px solid #c5c9d0; margin-left:4px;"
+                                onchange="if(typeof renderDioItr==='function') renderDioItr()">
+                            <option value="current" selected>Current (trailing 1M)</option>
+                            <option value="historic6">Historic (6M)</option>
+                            <option value="historic12">Historic (12M)</option>
+                        </select>
+                    </label>
+                </div>
+                <div style="height:320px; position: relative;">
+                    <canvas id="dioItrChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Manager View Full Width -->
+        <div class="kpi-card dashboard-full-row">
+            <h3 style="text-align:center;">Aging Inventory Trend</h3>
+            <p style="text-align:center; margin-bottom: 12px;">SLM, E&O, or Aging PO trend</p>
+            <div style="text-align:center; margin-bottom: 10px; display:flex; gap:16px; justify-content:center; flex-wrap:wrap; align-items:center;">
+                <label style="font-size:0.9rem;">
+                    Metric:
+                    <select id="agingMetricSelect" style="padding:5px 10px; border-radius:4px; border:1px solid #c5c9d0; margin-left:4px;"
+                            onchange="if(typeof window.renderAgingTrend==='function') window.renderAgingTrend()">
+                    <option value="SLM" selected>SLM</option>
+                    <option value="EO">E&O</option>
+                    <option value="AGING">Aging PO</option>
+                    </select>
+                </label>
+                <label style="font-size:0.9rem;">
+                    Buyer:
+                    <select id="agingBuyerSelect" style="padding:5px 10px; border-radius:4px; border:1px solid #c5c9d0; margin-left:4px;"
+                            onchange="if(typeof window.renderAgingTrend==='function') window.renderAgingTrend()">
+                    <option value="">All Buyers</option>
+                    <!-- populated by JS -->
+                    </select>
+                </label>
+                </div>
+            <p id="agingTrendNote" style="text-align:center; font-size:0.8rem; color:#858796; margin:0 0 8px 0;"></p>
+            <div style="height: 300px; position: relative;">
+                <canvas id="agingTrendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Row 4: Item Run Rate Trend Full Width -->
+        <div class="kpi-card dashboard-full-row" style="text-align: left;">
+            <h3 style="text-align:center;">Item Run Rate Trend</h3>
+            <p style="text-align:center;">6-month run rate by SKU to track slowing demand.</p>
+            <div style="display:flex; gap:20px; flex-wrap:wrap; margin:15px 0; align-items:flex-start;">
+                <div style="flex:1; min-width:280px;">
+                    <label style="font-weight:600; font-size:0.9rem;">Search or select SKU:</label><br>
+                    <input type="text" id="rrItemSearch" placeholder="Bastrop Co. P/N" style="width:100%; padding:8px; border-radius:6px; border:1px solid #dadce0; margin-top:6px; box-sizing:border-box;" oninput="if(typeof filterRRItems==='function') filterRRItems(this.value)">
+                    <select id="rrItemSelect" style="width:100%; padding:8px; border-radius:6px; border:1px solid #dadce0; margin-top:6px;">
+                        <option value="">— Choose SKU —</option>
+                    </select>
+                    <div style="height:240px; margin-top:12px; border:1px solid #e3e6f0; border-radius:4px; padding:8px; position: relative;">
+                        <canvas id="rrTrendChart"></canvas>
+                    </div>
+                </div>
+                <div style="flex:1; min-width:280px;">
+                    <h4 style="margin:0 0 8px 0; color:#e74a3b;">Slowing Run Rate Alerts</h4>
+                    <p style="font-size:0.85rem; color:#858796; margin:0 0 10px 0;">Flagged items with &gt;15% drop (recent 2M avg vs prior 2M avg)</p>
+                    <div id="slowingRRList" style="max-height:280px; overflow-y:auto; border:1px solid rgba(128,128,128,0.3); border-radius:8px; padding:8px; background:transparent;">
+                        <div style="color:#858796; text-align:center; padding:20px;">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 5: Small Bottom Row -->
+        <div class="data-control-toolbar compact-bottom-toolbar" id="dropZone">
+            <div class="toolbar-group">
+                <span class="toolbar-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Drop Excel here or
+                </span>
+                <label for="fileInput" class="custom-file-upload-btn compact-upload-btn">Browse</label>
+                <input type="file" id="fileInput" accept=".xlsx,.xls" style="display: none;" />
+            </div>
+            <button type="button" onclick="resetDashboard()" class="toolbar-reset-btn compact-reset-btn">Reset Dashboard</button>
+        </div>
+
+        <div id="content" style="display: none; margin-top: 20px;">
+            <h2>Raw Data Preview</h2>
+            <table id="dataTable"></table>
+        </div>
+
+        <!-- Detail Modal -->
+        <div id="detailsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">Buyer Items</h2>
+                    <div class="modal-controls" style="display: flex; align-items: center; gap: 12px;">
+                        <div class="search-wrapper" style="position: relative; display: flex; align-items: center;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#858796" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 10px;">
+                                <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="modalSearch" placeholder="Search table" style="padding: 7px 12px 7px 32px; border: 1px solid #dadce0; border-radius: 6px; font-family: inherit; font-size: 0.9rem; width: 220px; background: transparent;">
+                        </div>
+                        <span class="close" onclick="closeModal()" style="margin-left: 8px; font-size: 26px; line-height: 1;">×</span>
+                    </div>
+                </div>
+                <div class="modal-table-wrapper">
+                    <table id="detailsTable" style="width:100%; border-collapse:collapse;"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal">
+            <div class="modal-content" style="max-width: 500px; border-radius: 8px;">
+                <div class="modal-header" style="border-bottom: 1px solid #eaeaea; padding: 20px 25px; margin-bottom: 0;">
+                    <h2 style="margin: 0; font-size: 1.4rem; color: #202124;">Settings</h2>
+                    <span class="close" onclick="closeSettingsModal()" style="font-size: 1.5rem; line-height: 1;">×</span>
+                </div>
+                
+                <div style="padding: 20px 25px;">
+                    
+                    <!-- Sales Forecast Section -->
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="margin: 0 0 8px 0; font-size: 1.1rem; color: var(--text-light);">M1 to M3 Threshold</h3>
+                        <p style="margin: 0 0 15px 0; font-size: 0.9rem; color: #e74a3b;">Default: Only count SKUs with 3M R/R or FCST ≥ 50pcs</p>
+
+                        <label style="display: block; font-size: 0.95rem; margin-bottom: 10px; color: #3c4043;">
+                            Minimum Forecast Threshold: <strong id="thresholdValue" style="color:#4e73df;">0</strong> units
+                        </label>
+
+                        <input type="range" id="forecastThreshold" min="0" max="100" step="5" value="50" style="width:100%;">
+                    </div>
+                    
+                    <hr style="border: none; border-top: 1px solid #eaeaea; margin: 0 0 25px 0;">
+
+                    <!-- PO Coverage Section -->
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="margin: 0 0 15px 0; font-size: 1.1rem; color: var(--text-light);">PO Coverage</h3>
+                        
+                        <label style="display: block; font-size: 0.95rem; margin-bottom: 10px; color: #3c4043;">
+                            Target Coverage Period: <strong id="poPeriodValue" style="color:#4e73df;">CQ3</strong>
+                        </label>
+                        <input type="range" id="poCoveragePeriod" min="1" max="6" step="1" value="6" style="width:100%; margin-bottom: 15px;">
+                        
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; color: #3c4043; cursor: pointer; font-weight:700">
+                            <input type="checkbox" id="poCoverageUseCQ3" checked style="width: 18px; height: 18px; cursor: pointer;">
+                            Use CQ3 (M7-M9) instead of M1 to M6
+                        </label>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid #eaeaea; margin: 0 0 25px 0;">
+
+                    <!-- Inventory Coverage Section -->
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="margin: 0 0 15px 0; font-size: 1.1rem; color: var(--text-light);">Inventory Coverage</h3>
+                        <p style="margin: 0 0 15px 0; font-size: 0.9rem; color: #858796;">Default: OH ≥ 6M R/R</p>
+
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; color: #3c4043; margin-bottom: 10px; cursor: pointer;">
+                            <input type="radio" name="invHealthType" value="default" checked style="width: 18px; height: 18px; cursor: pointer;">
+                            <strong>OH ≥ 6M R/R</strong>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; color: #3c4043; cursor: pointer;">
+                            <input type="radio" name="invHealthType" value="mid" style="width: 18px; height: 18px; cursor: pointer;">
+                            <strong>OH < 2M R/R</strong>
+                        </label>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid #eaeaea; margin: 0 0 25px 0;">
+
+                    <!-- Inventory Health / Run Rate Filter Section -->
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="margin: 0 0 8px 0; font-size: 1.1rem; color: var(--text-light);">Inventory Health</h3>
+                        <p style="margin: 0 0 15px 0; font-size: 0.9rem; color: #858796;">Filter KPI calculations by Monthly R/R</p>
+
+                        <label style="display: block; font-size: 0.95rem; margin-bottom: 8px; color: #3c4043;">
+                            <strong>Run Rate (RR) Filter:</strong>
+                        </label>
+                        <select id="rrCategoryFilterSetting" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 0.95rem; outline: none;">
+                            <option value="All">All SKUs</option>
+                            <option value=">=0">RR ≥ 0</option>
+                            <option value=">=50" selected>RR ≥ 50</option>
+                            <option value="<50">RR &lt; 50</option>
+                        </select>
+
+                        <label style="display: block; font-size: 0.95rem; margin: 16px 0 8px; color: #3c4043;">
+                            <strong>Forecast M basis:</strong>
+                        </label>
+                        <select id="forecastMBasisSetting" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 0.95rem; outline: none;">
+                            <option value="m3">AVG(M1 to M3) FCST</option>
+                            <option value="m6">AVG(M1 to M6) FCST</option>
+                            <option value="blend" selected>0.5 × AVG(M1–M3 FCST) + 0.5 × AVG(SDM1–SDM3 sold)</option>
+                        </select>
+
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; color: #3c4043; margin-top: 14px; cursor: pointer;">
+                            <input type="checkbox" id="category1FilterToggle" style="width: 18px; height: 18px; cursor: pointer;">
+                            <strong>Only Category 1 SKUs</strong>
+                        </label>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid #eaeaea; margin: 0 0 25px 0;">
+
+                    <!-- Project-Based SKU Filter Section -->
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="margin: 0 0 15px 0; font-size: 1.1rem; color: var(--text-light);">Project-Based SKU Filter</h3>
+                        <p style="margin: 0 0 15px 0; font-size: 0.9rem; color: #858796;">Exclude project-based items from all KPIs (except Aging PO).</p>
+
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; color: #3c4043; margin-bottom: 15px; cursor: pointer;">
+                            <input type="checkbox" id="projectFilterToggle" style="width: 18px; height: 18px; cursor: pointer;">
+                            <strong>Exclude Project-Based SKUs</strong>
+                        </label>
+                        
+                        <label style="display: block; font-size: 0.95rem; margin-bottom: 8px; color: #3c4043;">
+                            <strong>Project-Based SKUs List</strong> <span style="font-size:0.8rem; color:#888;">(Comma or newline separated)</span>
+                        </label>
+                        <textarea id="projectSkuList" rows="4" style="width: 100%; border: 1px solid #dadce0; border-radius: 6px; padding: 10px; box-sizing: border-box; font-family: inherit; resize: vertical;" placeholder="Enter SKUs here"></textarea>
+                    </div>
+
+                    <div style="margin-top: 35px; display: flex; justify-content: space-between; align-items: center;">
+                        <a href="#" onclick="openConsolidator(event)" style="color: #858796; font-size: 0.85rem; text-decoration: underline; font-weight: 600;">Superuser: File Consolidator</a>
+                        <button onclick="saveSettings()" style="padding:10px 24px; background:#4e73df; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size: 0.95rem;">
+                            Save & Recalculate
+                        </button>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+
+        <footer style="margin-top: 40px; padding: 30px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: center; gap: 80px; flex-wrap: wrap; color: #858796; font-size: 0.95rem;">
+            <!-- Resources Column -->
+            <div style="text-align: center;">
+                <h4 style="margin-top: 0; margin-bottom: 12px; font-size: 1rem; color: var(--text-light);">App Resources</h4>
+                <p style="margin: 8px 0;">
+                    <a href="/demo/Demo%20PCBA%20Dashboard%20Instructions/Demo%20PCBA%20Dashboard%20Instructions.pptx" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        User Instructions
+                    </a>
+                </p>
+            </div>
+
+            <!-- Contact Column -->
+            <div style="text-align: center;">
+                <h4 style="margin-top: 0; margin-bottom: 12px; font-size: 1rem; color: var(--text-light);">IT Owners</h4>
+                <p style="margin: 8px 0">
+                    James Fu | <a href="mailto:alex.r@example.com">jamesfup@gmail.com</a><br>
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/demo/agingPOData.js"></script>
+    <script src="/demo/mainData.js"></script>
+    <script src="/demo/main.js"></script>
+    <script src="/demo/stockIndex.js"></script>
+    <script src="/demo/salesForecast.js"></script>
+    <script src="/demo/poCoverage.js"></script>
+    <script src="/demo/boCoverage.js"></script>
+    <script src="/demo/agingPODetails.js"></script>
+    <script src="/demo/ui.js"></script>
+    <script src="/demo/inventoryHealthChart.js"></script>
+    <script src="/demo/historyData.js"></script>
+    <script src="/demo/managerView.js"></script>
+
+    <script>
+        window.selectedCMs = new Set(['ALPHA', 'BETA', 'GAMMA', 'DELTA']);
+
+        const CM_BUYER_MAP = {
+            'ALPHA':     ['JAMES FU', 'JOHN DOE'],
+            'BETA':      ['MICHAEL SALUD', 'NEIL KIM', 'DAVID LOPEZ'],
+            'GAMMA':     ['ELIZABETH LEE', 'HENRY ZHAO', 'RACHEL BELL', 'JASON SMITH'],
+            'DELTA':     ['ROHAN SHARMA', 'TAYLOR BRIGGS']
+        };
+        window.CM_BUYER_MAP = CM_BUYER_MAP; // shared with poCoverage.js / inventoryHealthChart.js
+
+        function getActiveBuyers() {
+            const buyers = new Set();
+            window.selectedCMs.forEach(cm => {
+                (CM_BUYER_MAP[cm] || []).forEach(b => buyers.add(b.toUpperCase()));
+            });
+            return buyers;
+        }
+
+        function toggleCMDropdown() {
+            document.getElementById('cmFilterBtn').classList.toggle('open');
+            document.getElementById('cmDropdown').classList.toggle('open');
+        }
+
+        function handleCMSelectAll(cb) {
+            document.querySelectorAll('.cm-checkbox').forEach(box => {
+                box.checked = cb.checked;
+                if (cb.checked) window.selectedCMs.add(box.value);
+                else window.selectedCMs.delete(box.value);
+            });
+            updateCMFilterLabel();
+            if (typeof window.saveViewSelection === 'function') window.saveViewSelection();
+            applyCMFilter();
+        }
+
+        function handleCMChange() {
+            window.selectedCMs.clear();
+            document.querySelectorAll('.cm-checkbox').forEach(box => {
+                if (box.checked) window.selectedCMs.add(box.value);
+            });
+            const allChecked = document.querySelectorAll('.cm-checkbox:not(:checked)').length === 0;
+            document.getElementById('cmSelectAll').checked = allChecked;
+            updateCMFilterLabel();
+            if (typeof window.saveViewSelection === 'function') window.saveViewSelection();
+            applyCMFilter();
+        }
+
+        function updateCMFilterLabel() {
+            const label = document.getElementById('cmFilterLabel');
+            const count = window.selectedCMs.size;
+            if (count === 0) label.textContent = 'No CM';
+            else if (count === 4) label.textContent = 'All CMs';
+            else label.textContent = `${count} CM${count > 1 ? 's' : ''}`;
+        }
+
+        function applyCMFilter() {
+            if (!window.allRawData || window.allRawData.length === 0) return;
+
+            const savedCMs = JSON.parse(localStorage.getItem('lastCMs') || 'null');
+            if (Array.isArray(savedCMs) && savedCMs.length) {
+                window.selectedCMs = new Set(savedCMs);
+                document.querySelectorAll('.cm-checkbox').forEach(box => {
+                    box.checked = window.selectedCMs.has(box.value);
+                });
+                const selectAll = document.getElementById('cmSelectAll');
+                if (selectAll) {
+                    selectAll.checked = document.querySelectorAll('.cm-checkbox:not(:checked)').length === 0;
+                }
+                if (typeof updateCMFilterLabel === 'function') updateCMFilterLabel();
+            }
+
+            const activeBuyers = getActiveBuyers();
+
+            currentData = window.allRawData.filter(row => {
+                const buyer = String(row["Buyer"] || row["Resp"] || "").trim().toUpperCase();
+                if (!activeBuyers.has(buyer)) return false;
+                const pn = String(row["Item P/N"] || row["P/N"] || "").trim();
+                if (typeof window.isProjectExcludedSku === 'function' && window.isProjectExcludedSku(pn)) return false;
+                return true;
+            });
+
+            const select = document.getElementById('buyerSelect');
+            const savedBuyer = (localStorage.getItem('lastBuyer') || '').toUpperCase();
+
+            select.innerHTML = '<option value="">All Buyers (Consolidated)</option>';
+            Array.from(activeBuyers).sort().forEach(buyer => {
+                const opt = document.createElement('option');
+                opt.value = buyer;
+                opt.textContent = buyer;
+                select.appendChild(opt);
+            });
+
+            if (savedBuyer && Array.from(select.options).some(o => o.value === savedBuyer)) {
+                select.value = savedBuyer;
+            } else {
+                select.value = "";
+            }
+            if (typeof window.saveViewSelection === 'function') window.saveViewSelection();
+
+            if (typeof calculateAllKPIs === 'function') calculateAllKPIs();
+        }
+
+        document.addEventListener('click', function(e) {
+            const wrapper = document.querySelector('.cm-filter-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                document.getElementById('cmFilterBtn').classList.remove('open');
+                document.getElementById('cmDropdown').classList.remove('open');
+            }
+        });
+
+        window.addEventListener('load', () => {
+            const savedCMs = JSON.parse(localStorage.getItem('lastCMs') || 'null');
+            if (Array.isArray(savedCMs) && savedCMs.length) {
+                window.selectedCMs = new Set(savedCMs);
+                document.querySelectorAll('.cm-checkbox').forEach(box => {
+                    box.checked = window.selectedCMs.has(box.value);
+                });
+                const selectAll = document.getElementById('cmSelectAll');
+                if (selectAll) {
+                    selectAll.checked = document.querySelectorAll('.cm-checkbox:not(:checked)').length === 0;
+                }
+            }
+            updateCMFilterLabel();
+        });
+    </script>
+</body>
+</html>

@@ -32,7 +32,7 @@ export default function PhotosPage() {
           </div>
         </div>
 
-        <Link href="/photos" className="hover:underline">cooking</Link>
+        <Link href="/photos/cooking" className="hover:underline">cooking</Link>
 
       </div>
 

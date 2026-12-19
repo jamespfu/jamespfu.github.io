@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCBA File Consolidator</title>
+    
+    <link href="/demo/main.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.29.4/full/pyodide.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+    <link rel="icon" href="/demo/img/favicon_0.ico" type="image/vnd.microsoft.icon" />
+
+    <style>
+        .consolidator-wrapper {
+            max-width: 800px;
+            margin: 40px auto;
+        }
+        
+        .upload-section {
+            text-align: left;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(0,0,0,0.02);
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+        }
+
+        body.dark-mode .upload-section {
+            background: rgba(255,255,255,0.02);
+            border-color: var(--border-dark);
+        }
+
+        body.dark-mode .upload-section h4 {
+            color: #7ba3ff; /* Brighter blue dark mode */
+        }
+
+        body.dark-mode .upload-section p {
+            color: #9aa0a6; /* Lighter gray dark mode */
+        }
+
+        body.dark-mode .upload-section {
+            background: rgba(255,255,255,0.02);
+            border-color: var(--border-dark);
+        }
+
+        .upload-section h4 {
+            margin: 0 0 5px 0;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .upload-section p {
+            margin: 0 0 15px 0;
+            font-size: 0.9rem;
+            color: #858796;
+        }
+
+        #downloadLink {
+            display: block;
+            text-align: center;
+            font-size: 1.1rem;
+            padding: 15px;
+            background: rgba(28, 200, 138, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+            border-radius: 8px;
+            margin-top: 20px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        #downloadLink:hover {
+            background: var(--success);
+            color: white;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-weight: 600;
+            color: #858796;
+        }
+        
+        #status.success {
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'darkMode') {
+                if (e.newValue === 'true') {
+                    document.body.classList.add('dark-mode');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                }
+            }
+        });
+    </script>
+    <div class="container">
+
+        <div class="consolidator-wrapper">
+            <div class="kpi-card accent-blue">
+                <h3 style="font-size: 1.3rem; margin-bottom: 25px;">Upload Files to Consolidate</h3>
+
+                <div class="upload-section">
+                    <h4>1. Global PCBA Report</h4>
+                    <p>Sent via email daily at 10:30 AM and 5:30 PM</p>
+                    <input type="file" id="globalPcba" accept=".xlsx">
+                </div>
+
+                <div class="upload-section">
+                    <h4>2. Shortage Overview</h4>
+                    <p>CM Shortage File</p>
+                    <input type="file" id="shortageFile" accept=".xlsx">
+                </div>
+
+                <button onclick="runConsolidation()" style="width: 100%; padding: 14px; font-size: 1.05rem; background: var(--primary); color: white;">
+                    Run Consolidation
+                </button>
+
+                <div id="status">*Upload both files above</div>
+                <a id="downloadLink" style="display:none;"></a>
+            </div>
+        </div>
+    </div>
+<!-- 
+    <footer style="text-align: center; margin-top: 40px; padding: 25px; color: #888; font-size: 0.9rem; border-top: 1px solid var(--border-light);">
+        <p>Contact:<br><strong>Alex Rivera</strong> (<a href="mailto:alex.r@example.com" style="color: var(--primary);">alex.r@example.com</a>)<br>
+        <strong>Morgan Kim</strong> (<a href="mailto:morgan.k@example.com" style="color: var(--primary);">morgan.k@example.com</a>)</p>
+    </footer> -->
+
+    <script type="module">
+        let pyodide = null;
+
+        window.runConsolidation = async function() {
+            const status = document.getElementById("status");
+            const globalFile = document.getElementById("globalPcba").files[0];
+            const shortageFile = document.getElementById("shortageFile").files[0];
+
+            if (!globalFile || !shortageFile) {
+                alert("Please upload both files");
+                return;
+            }
+
+            status.textContent = "Loading Python environment (first time may take 30+ seconds)";
+            status.className = "";
+
+            try {
+                if (!pyodide) {
+                    pyodide = await loadPyodide();
+                    await pyodide.loadPackage("micropip");
+                    const micropip = pyodide.pyimport("micropip");
+                    await micropip.install(["pandas", "openpyxl"]);
+                }
+
+                status.textContent = "Consolidating files";
+
+                const globalBytes = pyodide.toPy(new Uint8Array(await globalFile.arrayBuffer()));
+                const shortageBytes = pyodide.toPy(new Uint8Array(await shortageFile.arrayBuffer()));
+
+                pyodide.globals.set("global_bytes", globalBytes);
+                pyodide.globals.set("shortage_bytes", shortageBytes);
+
+                const outputName = await pyodide.runPythonAsync(`
+                    import pandas as pd
+                    from datetime import datetime
+                    import re
+                    import io
+
+                    def clean_pn(s):
+                        if pd.isna(s):
+                            return ""
+                        s = str(s).strip().upper()
+                        if s.endswith(('-B', '-O')):
+                            return None
+                        if s.endswith('-P'):
+                            s = s[:-2].strip()
+                        return s
+
+                    # ===================== BUYER MAPPING =====================
+                    buyer_map = []
+                    cm_sheets = ['ALPHA', 'BETA', 'GAMMA', 'DELTA']
+
+                    for sheet in cm_sheets:
+                        try:
+                            df = pd.read_excel(io.BytesIO(shortage_bytes.tobytes()), sheet_name=sheet, header=1)
+                            if 'Item No.' in df.columns and 'Resp' in df.columns:
+                                temp = df[['Item No.', 'Resp']].copy()
+                                temp.columns = ['Item P/N', 'Buyer']
+                                temp['Item P/N'] = temp['Item P/N'].astype(str).apply(clean_pn)
+                                temp = temp[temp['Item P/N'].notna()].copy()
+                                temp = temp.drop_duplicates(subset=['Item P/N'])
+                                buyer_map.append(temp)
+                        except:
+                            pass
+
+                    buyer_df = pd.concat(buyer_map, ignore_index=True) if buyer_map else pd.DataFrame(columns=['Item P/N', 'Buyer'])
+
+                    # ===================== GLOBAL PCBA =====================
+                    xls = pd.ExcelFile(io.BytesIO(global_bytes.tobytes()))
+                    tabs = [t for t in xls.sheet_names if t in ['AIC', 'BPL', 'MLB', 'RSR', 'SCB', 'SWB']]
+
+                    all_data = []
+                    for tab in tabs:
+                        df = pd.read_excel(io.BytesIO(global_bytes.tobytes()), sheet_name=tab, header=[1, 2])
+                        
+                        new_cols = []
+                        stock_index_count = 0
+                        for col in df.columns:
+                            parts = [str(x).strip() for x in col if str(x) not in ('nan', '', 'Unnamed')]
+                            joined = ' '.join(parts).strip()
+                            joined = re.sub(r'_level_\\d+', '', joined)
+                            joined = re.sub(r'Unnamed: \\d+', '', joined)
+                            joined = ' '.join(joined.split())
+                            
+                            if 'P/N' in joined or 'Item No' in joined: joined = 'Item P/N'
+                            elif 'Category' in joined: joined = 'Category'
+                            elif 'Golden SKU' in joined: joined = 'Golden SKU'
+                            elif 'Promotion' in joined: joined = 'Promotion'
+                            elif 'Release' in joined: joined = 'Release'
+                            elif 'Aging 180' in joined: joined = 'Aging 180 Days'
+                            elif 'E&O' in joined: joined = 'E&O'
+                            elif joined.startswith('CM'): joined = 'CM'
+                            elif joined.startswith('Site'): joined = 'Site'
+                            elif 'OH' in joined and 'Net' not in joined and 'FG' not in joined and '1007' not in joined: joined = 'OH'
+                            elif 'Net OH' in joined: joined = 'Net OH'
+                            elif 'FG OH' in joined: joined = 'FG OH'
+                            elif '1007 OH' in joined: joined = '1007 OH'
+                            elif 'Pre-MO' in joined: joined = 'Pre-MO Balance'
+                            elif 'Stock Index' in joined:
+                                stock_index_count += 1
+                                if stock_index_count == 1: joined = 'Index For FCST'
+                                elif stock_index_count == 2: joined = 'Index for Usage'
+                                elif stock_index_count == 3: joined = 'Index for Sold RR'
+                                elif stock_index_count == 4: joined = 'Index for Sold RR with OO'
+                            
+                            new_cols.append(joined)
+                        
+                        df.columns = new_cols
+                        df['Source Tab'] = tab
+                        df['Item P/N'] = df['Item P/N'].astype(str).apply(clean_pn)
+                        df = df[df['Item P/N'].notna()].copy()
+                        all_data.append(df)
+
+                    final_df = pd.concat(all_data, ignore_index=True)
+                    final_df = final_df[final_df['Site'].astype(str).str.strip().str.upper() == 'USA'].copy()
+                    final_df = final_df.drop_duplicates(subset=['Item P/N'])
+                    final_df = final_df.merge(buyer_df, on='Item P/N', how='left')
+
+                    output_filename = f'Dashboard_Data_Consolidated_{datetime.now().strftime("%Y%m%d_%H%M")}.xlsx'
+
+                    with pd.ExcelWriter(output_filename, engine='openpyxl') as writer:
+                        final_df.to_excel(writer, sheet_name='Dashboard', index=False, header=False, startrow=3)
+                        ws = writer.sheets['Dashboard']
+                        ws.cell(row=1, column=1).value = datetime.now().strftime("%Y/%m/%d %H:%M:%S")
+                        for col_idx, col_name in enumerate(final_df.columns, 1):
+                            ws.cell(row=2, column=col_idx, value=col_name)
+                        final_df[['Item P/N', 'Buyer']].drop_duplicates().sort_values('Item P/N').to_excel(
+                            writer, sheet_name='SKU_Buyer_Mapping', index=False)
+
+                    output_filename
+                `);
+
+                const data = pyodide.FS.readFile(outputName, { encoding: "binary" });
+                const blob = new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+                const url = URL.createObjectURL(blob);
+
+                const link = document.getElementById("downloadLink");
+                link.href = url;
+                link.download = outputName;
+                link.innerHTML = `Download ${outputName}`;
+                link.style.display = "block";
+
+                status.textContent = "Consolidation Complete!";
+                status.className = "success";
+
+            } catch (err) {
+                console.error(err);
+                status.textContent = "Error: " + err.message;
+            }
+        };
+    </script>
+
+    <script src="/demo/ui.js"></script>
+</body>
+</html>
