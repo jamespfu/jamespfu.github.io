@@ -100,9 +100,9 @@ function calculateAgingPO() {
 
     if (typeof window.opoData === "undefined" || !window.opoData || window.opoData.length === 0) {
         console.warn("opoData not loaded");
-        document.getElementById('agingPOValue').textContent = "—";
+        document.getElementById('agingPOValue').textContent = "-";
         const skuEl = document.getElementById('agingPOSKUs');
-        if (skuEl) skuEl.textContent = "— SKUs ≥ 9M";
+        if (skuEl) skuEl.textContent = "- SKUs ≥ 9M";
         return;
     }
 

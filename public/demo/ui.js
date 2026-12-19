@@ -223,15 +223,15 @@ function loadLastResults() {
             if (!el) continue;
             el.textContent = last[jsonKey];
  
-            if (htmlId === 'poCoverageValue' && last[jsonKey] !== "—") {
+            if (htmlId === 'poCoverageValue' && last[jsonKey] !== "-") {
                 const val = parseFloat(String(last[jsonKey]).replace(/,/g, ''));
                 el.style.color = val < 0 ? '#e74a3b' : '#1cc88a';
             }
-            if (htmlId === 'unforecastedBOValue' && last[jsonKey] !== "—") {
+            if (htmlId === 'unforecastedBOValue' && last[jsonKey] !== "-") {
                 const val = parseFloat(String(last[jsonKey]).replace(/,/g, ''));
                 el.style.color = val > 0 ? '#e74a3b' : '#1cc88a';
             }
-            if (htmlId === 'healthChartValue' && last[jsonKey] !== "—") {
+            if (htmlId === 'healthChartValue' && last[jsonKey] !== "-") {
                 const n = parseFloat(String(last[jsonKey]).replace(/,/g, ''));
                 el.style.color = n > 0 ? '#e74a3b' : '#1cc88a';
             }
@@ -288,30 +288,30 @@ function saveLastResults() {
     }
  
     localStorage.setItem('lastKPIs', JSON.stringify({
-        avgStock: document.getElementById('avgValue')?.textContent || "—",
-        rowCount: document.getElementById('rowCount')?.textContent || "—",
-        agingPO: document.getElementById('agingPOValue')?.textContent || "—",
-        agingPOSKUs: document.getElementById('agingPOSKUs')?.textContent || "— SKUs ≥ 9M", // <--- Added
-        boCoverageValue: document.getElementById('boCoverageValue')?.textContent || "—",
-        boCoverageDetail: document.getElementById('boCoverageDetail')?.textContent || "—",
-        fcstIndexAvg: document.getElementById('fcstIndexAvgValue')?.textContent || "—",
-        rrIndexAvg: document.getElementById('rrIndexAvgValue')?.textContent || "—",
+        avgStock: document.getElementById('avgValue')?.textContent || "-",
+        rowCount: document.getElementById('rowCount')?.textContent || "-",
+        agingPO: document.getElementById('agingPOValue')?.textContent || "-",
+        agingPOSKUs: document.getElementById('agingPOSKUs')?.textContent || "- SKUs ≥ 9M", // <--- Added
+        boCoverageValue: document.getElementById('boCoverageValue')?.textContent || "-",
+        boCoverageDetail: document.getElementById('boCoverageDetail')?.textContent || "-",
+        fcstIndexAvg: document.getElementById('fcstIndexAvgValue')?.textContent || "-",
+        rrIndexAvg: document.getElementById('rrIndexAvgValue')?.textContent || "-",
         fcstIndexPerc: document.getElementById('fcstIndexPercent')?.innerHTML || "",
         rrIndexPerc: document.getElementById('rrIndexPercent')?.innerHTML || "", // <--- Saves the Run Rate sub-label properly
-        salesForecast: document.getElementById('salesForecastValue')?.textContent || "—",
-        salesSKUs: document.getElementById('salesForecastSKUs')?.textContent || "—",
-        poCoverageValue: document.getElementById('poCoverageValue')?.textContent || "—",
-        poCoverageSKUs: document.getElementById('poCoverageSKUs')?.textContent || "—",
-        invHealthValue: document.getElementById('invHealthValue')?.textContent || "—%",
-        invHealthSKUs: document.getElementById('invHealthSKUs')?.textContent || "— / — SKUs",
-        optimalHealthValue: document.getElementById('optimalHealthValue')?.textContent || "—%",
-        optimalHealthSKUs: document.getElementById('optimalHealthSKUs')?.textContent || "— / — SKUs",
-        unforecastedBO: document.getElementById('unforecastedBOValue')?.textContent || "—",
-        unforecastedBOSKUs: document.getElementById('unforecastedBOSKUs')?.textContent || "—",
+        salesForecast: document.getElementById('salesForecastValue')?.textContent || "-",
+        salesSKUs: document.getElementById('salesForecastSKUs')?.textContent || "-",
+        poCoverageValue: document.getElementById('poCoverageValue')?.textContent || "-",
+        poCoverageSKUs: document.getElementById('poCoverageSKUs')?.textContent || "-",
+        invHealthValue: document.getElementById('invHealthValue')?.textContent || "-%",
+        invHealthSKUs: document.getElementById('invHealthSKUs')?.textContent || "- / - SKUs",
+        optimalHealthValue: document.getElementById('optimalHealthValue')?.textContent || "-%",
+        optimalHealthSKUs: document.getElementById('optimalHealthSKUs')?.textContent || "- / - SKUs",
+        unforecastedBO: document.getElementById('unforecastedBOValue')?.textContent || "-",
+        unforecastedBOSKUs: document.getElementById('unforecastedBOSKUs')?.textContent || "-",
         selectedBuyer: document.getElementById('buyerSelect')?.value || "",
-        buyerDisplay: document.getElementById('buyerNameDisplay')?.textContent || "—",
-        healthChartValue: document.getElementById('healthChartValue')?.textContent || "—",
-        healthChartDetail: document.getElementById('healthChartDetail')?.textContent || "Critical SKUs: — | Total SKUs: —",
+        buyerDisplay: document.getElementById('buyerNameDisplay')?.textContent || "-",
+        healthChartValue: document.getElementById('healthChartValue')?.textContent || "-",
+        healthChartDetail: document.getElementById('healthChartDetail')?.textContent || "Critical SKUs: - | Total SKUs: -",
         forecastMBasis: window.settings?.forecastMBasis || 'blend',
         rrFilterRange: window.settings?.rrFilterRange || '>=50',
         category1Only: !!window.settings?.category1Only
@@ -905,10 +905,10 @@ window.saveHealthSnapshot = function(dataArr) {
     const key = window.settings?.forecastMBasis || 'blend';
     const all = window.getHealthSnapshots();
     all[key] = {
-        optimalHealthValue: document.getElementById('optimalHealthValue')?.textContent || '—%',
-        optimalHealthSKUs: document.getElementById('optimalHealthSKUs')?.textContent || '— / — SKUs',
-        healthChartValue: document.getElementById('healthChartValue')?.textContent || '—',
-        healthChartDetail: document.getElementById('healthChartDetail')?.textContent || 'Critical: — | Total SKUs: —',
+        optimalHealthValue: document.getElementById('optimalHealthValue')?.textContent || '-%',
+        optimalHealthSKUs: document.getElementById('optimalHealthSKUs')?.textContent || '- / - SKUs',
+        healthChartValue: document.getElementById('healthChartValue')?.textContent || '-',
+        healthChartDetail: document.getElementById('healthChartDetail')?.textContent || 'Critical: - | Total SKUs: -',
         dataArr: dataArr || all[key]?.dataArr || [0, 0, 0, 0, 0],
         buyerName: document.getElementById('buyerSelect')?.value || '',
         rrFilterRange: window.settings?.rrFilterRange || '>=50',
@@ -1033,8 +1033,8 @@ window.attachTableSort = function() {
                 rows.sort((a, b) => {
                     let aText = a.cells[index]?.textContent.trim() || '';
                     let bText = b.cells[index]?.textContent.trim() || '';
-                    if (aText === '—' || aText === 'N/A') aText = '';
-                    if (bText === '—' || bText === 'N/A') bText = '';
+                    if (aText === '-' || aText === 'N/A') aText = '';
+                    if (bText === '-' || bText === 'N/A') bText = '';
  
                     let aClean = aText.replace(/[^0-9.-]+/g, "");
                     let bClean = bText.replace(/[^0-9.-]+/g, "");

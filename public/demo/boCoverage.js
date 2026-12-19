@@ -24,8 +24,8 @@ function calculateBOCoverage() {
     const selectedBuyer = buyerSelect ? buyerSelect.value.trim() : "";
 
     if (!currentData || currentData.length === 0) {
-        document.getElementById('boCoverageValue').textContent = "—";
-        document.getElementById('boCoverageDetail').textContent = "Past-due B/O with stock: — | Total BO SKU: —";
+        document.getElementById('boCoverageValue').textContent = "-";
+        document.getElementById('boCoverageDetail').textContent = "Past-due B/O with stock: - | Total BO SKU: -";
         return;
     }
 
@@ -59,7 +59,7 @@ function calculateBOCoverage() {
         }
     });
 
-    const coveragePercent = totalBOSKUs > 0 ? Math.round((needActionCount / totalBOSKUs) * 100) + "%" : "—";
+    const coveragePercent = totalBOSKUs > 0 ? Math.round((needActionCount / totalBOSKUs) * 100) + "%" : "-";
 
     const valEl = document.getElementById('boCoverageValue');
     if (valEl) {
@@ -120,7 +120,7 @@ function showBOCoverageDetails() {
                 }
                 if (!isOverdue) return; // only past-due B/O count as push-sales actions
 
-                items.push({ itemPN, buyer: buyerInRow || "N/A", stock, bo, l6, l10, totalQty, difference, status, dueDate: dueStr || "—", isOverdue });
+                items.push({ itemPN, buyer: buyerInRow || "N/A", stock, bo, l6, l10, totalQty, difference, status, dueDate: dueStr || "-", isOverdue });
             }
         }
     });
@@ -182,7 +182,7 @@ async function exportBOCoverageToExcel(buyer, items) {
         const now = new Date().toLocaleString();
         buyer = buyer || 'All Buyers';
 
-        window.excelAddTitleBlock(ws, buyer + ' — USA BO Take Action', 'Exported: ' + now + '  |  ' + items.length + ' SKUs', 8);
+        window.excelAddTitleBlock(ws, buyer + ' - USA BO Take Action', 'Exported: ' + now + '  |  ' + items.length + ' SKUs', 8);
         window.excelAddHeaderRow(ws, ['Item P/N', 'Buyer', 'Stock', 'Total B/O', 'L6 vs L10', 'Difference', 'Status']);
 
         items.forEach((item, i) => {
@@ -226,8 +226,8 @@ window.calculateUnforecastedBO = function() {
 
     if (typeof currentData === 'undefined' || !currentData || currentData.length === 0) {
         if (document.getElementById('unforecastedBOValue')) {
-            document.getElementById('unforecastedBOValue').textContent = "—";
-            document.getElementById('unforecastedBOSKUs').textContent = "—";
+            document.getElementById('unforecastedBOValue').textContent = "-";
+            document.getElementById('unforecastedBOSKUs').textContent = "-";
         }
         return;
     }
@@ -358,7 +358,7 @@ window.exportUnforecastedBOToExcel = async function() {
         const items = _unforecastedBOItems;
         const now = new Date().toLocaleString();
 
-        window.excelAddTitleBlock(ws, `${buyer} — Unforecasted & Variance Backorders`, `Exported: ${now}  |  ${items.length} SKUs`, 8);
+        window.excelAddTitleBlock(ws, `${buyer} - Unforecasted & Variance Backorders`, `Exported: ${now}  |  ${items.length} SKUs`, 8);
         window.excelAddHeaderRow(ws, ['Item P/N', 'Buyer', 'Total B/O', 'L6 vs L10', 'Total M1-CQ4 FCST', 'B/O vs FCST Variance', 'Forecast Status']);
 
         items.forEach((item, i) => {

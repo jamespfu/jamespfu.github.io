@@ -4,8 +4,8 @@ function calculateSalesForecastCoverage() {
     const months = 3;
     if (!currentData || currentData.length === 0) {
         if (document.getElementById('salesForecastValue')) {
-            document.getElementById('salesForecastValue').textContent = "—";
-            document.getElementById('salesForecastSKUs').textContent = "— / — SKUs";
+            document.getElementById('salesForecastValue').textContent = "-";
+            document.getElementById('salesForecastSKUs').textContent = "- / - SKUs";
         }
         return;
     }
@@ -27,7 +27,7 @@ function calculateSalesForecastCoverage() {
             }
         }
     });
-    const coveragePercent = buyerSKUsWithForecast > 0 ? Math.round((skusThatCover / buyerSKUsWithForecast) * 100) + "%" : "—";
+    const coveragePercent = buyerSKUsWithForecast > 0 ? Math.round((skusThatCover / buyerSKUsWithForecast) * 100) + "%" : "-";
     if (document.getElementById('salesForecastValue')) {
         document.getElementById('salesForecastValue').textContent = coveragePercent;
         document.getElementById('salesForecastSKUs').textContent = `${skusThatCover} / ${buyerSKUsWithForecast} SKUs`;
@@ -149,8 +149,8 @@ function calculateInventoryHealth() {
     const selectedBuyer = document.getElementById('buyerSelect').value.trim();
     if (!currentData || currentData.length === 0) {
         if (document.getElementById('invHealthValue')) {
-            document.getElementById('invHealthValue').textContent = "—%";
-            document.getElementById('invHealthSKUs').textContent = "— / — SKUs";
+            document.getElementById('invHealthValue').textContent = "-%";
+            document.getElementById('invHealthSKUs').textContent = "- / - SKUs";
         }
         return;
     }
@@ -172,7 +172,7 @@ function calculateInventoryHealth() {
             }
         }
     });
-    const healthPercent = totalBuyerSKUs > 0 ? ((healthySKUs / totalBuyerSKUs) * 100).toFixed(1) + "%" : "—%";
+    const healthPercent = totalBuyerSKUs > 0 ? ((healthySKUs / totalBuyerSKUs) * 100).toFixed(1) + "%" : "-%";
     if (document.getElementById('invHealthValue')) {
         document.getElementById('invHealthValue').textContent = healthPercent;
         document.getElementById('invHealthSKUs').textContent = `${healthySKUs} / ${totalBuyerSKUs} SKUs`;
@@ -222,8 +222,8 @@ window.calculateOptimalHealth = function() {
     if (window.settings) window.settings.optimalHealthBasis = basis;
     if (typeof currentData === 'undefined' || !currentData || currentData.length === 0) {
         if (document.getElementById('optimalHealthValue')) {
-            document.getElementById('optimalHealthValue').textContent = "—%";
-            document.getElementById('optimalHealthSKUs').textContent = "— / — SKUs";
+            document.getElementById('optimalHealthValue').textContent = "-%";
+            document.getElementById('optimalHealthSKUs').textContent = "- / - SKUs";
         }
         return;
     }
@@ -254,7 +254,7 @@ window.calculateOptimalHealth = function() {
             }
         }
     });
-    const healthPercent = validSKUs > 0 ? Math.round((healthyCount / validSKUs) * 100) + "%" : "—%";
+    const healthPercent = validSKUs > 0 ? Math.round((healthyCount / validSKUs) * 100) + "%" : "-%";
     if (document.getElementById('optimalHealthValue')) {
         document.getElementById('optimalHealthValue').textContent = healthPercent;
         document.getElementById('optimalHealthSKUs').textContent = `${healthyCount} / ${validSKUs} SKUs`;
@@ -367,7 +367,7 @@ window.exportOptimalHealthToExcel = async function() {
             ? window.normalizeRrFilter(window.settings?.rrFilterRange)
             : (window.settings?.rrFilterRange || '>=50')).replace('>=', '≥').replace('<=', '≤');
         const catNote = window.settings?.category1Only ? ' | Category 1 only' : '';
-        window.excelAddTitleBlock(ws, `${buyer} — Inventory Health`, `M basis: ${metricName} | RR: ${rrFilter}${catNote} | ${_optimalHealthItems.length} SKUs`, 6);
+        window.excelAddTitleBlock(ws, `${buyer} - Inventory Health`, `M basis: ${metricName} | RR: ${rrFilter}${catNote} | ${_optimalHealthItems.length} SKUs`, 6);
         window.excelAddHeaderRow(ws, ['Item P/N', 'Buyer', 'Stock', metricName, divName, 'Status']);
         _optimalHealthItems.forEach((item, i) => {
             const row = ws.addRow([item.itemPN, item.buyer, item.stock, parseFloat(item.targetValue.toFixed(1)), parseFloat(item.monthsOfStock.toFixed(1)), item.status]);
@@ -471,7 +471,7 @@ async function exportSalesForecastToExcel() {
         const buyer = _salesForecastBuyer || 'All Buyers';
         const items = _salesForecastItems;
         const now = new Date().toLocaleString();
-        window.excelAddTitleBlock(ws, buyer + ' — Sales Forecast Coverage | Stock vs 3M FCST', 'Exported: ' + now + '  |  ' + items.length + ' SKUs', 6);
+        window.excelAddTitleBlock(ws, buyer + ' - Sales Forecast Coverage | Stock vs 3M FCST', 'Exported: ' + now + '  |  ' + items.length + ' SKUs', 6);
         window.excelAddHeaderRow(ws, ['Item P/N', 'Buyer', 'Stock', '3M FCST', 'Coverage %', 'Status']);
         items.forEach((item, i) => {
             const canCover = item.status === 'Can Cover';
@@ -571,7 +571,7 @@ async function exportInvHealthToExcel() {
         const now = new Date().toLocaleString();
         const type = window.settings?.invHealthType || 'default';
         const ruleLabel = type === 'mid' ? 'OH < 2M R/R' : 'OH ≥ 6M R/R';
-        window.excelAddTitleBlock(ws, buyer + ' — Inventory Coverage', 'Rule: ' + ruleLabel + '  |  Exported: ' + now + '  |  ' + items.length + ' SKUs', 6);
+        window.excelAddTitleBlock(ws, buyer + ' - Inventory Coverage', 'Rule: ' + ruleLabel + '  |  Exported: ' + now + '  |  ' + items.length + ' SKUs', 6);
         window.excelAddHeaderRow(ws, ['Item P/N', 'Buyer', 'Stock', 'Monthly RR', type === 'mid' ? '2M RR Cap' : '6M RR Cap', 'Stock/RR (Months)']);
         items.forEach((item, i) => {
             const meets = item.status === 'Meets Rule';

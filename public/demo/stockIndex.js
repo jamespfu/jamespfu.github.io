@@ -8,12 +8,12 @@ function calculateStockIndexAverage() {
     if (currentData.length === 0) {
         ['buyerNameDisplay','avgValue','rowCount'].forEach(id => {
             const el = document.getElementById(id);
-            if (el) el.textContent = "—";
+            if (el) el.textContent = "-";
         });
-        if (document.getElementById('fcstIndexAvgValue')) document.getElementById('fcstIndexAvgValue').textContent = "—%";
-        if (document.getElementById('fcstIndexPercent'))  document.getElementById('fcstIndexPercent').innerHTML  = "Avg Index: —";
-        if (document.getElementById('rrIndexAvgValue'))   document.getElementById('rrIndexAvgValue').textContent = "—%";
-        if (document.getElementById('rrIndexPercent'))    document.getElementById('rrIndexPercent').innerHTML    = "— / — SKUs";
+        if (document.getElementById('fcstIndexAvgValue')) document.getElementById('fcstIndexAvgValue').textContent = "-%";
+        if (document.getElementById('fcstIndexPercent'))  document.getElementById('fcstIndexPercent').innerHTML  = "Avg Index: -";
+        if (document.getElementById('rrIndexAvgValue'))   document.getElementById('rrIndexAvgValue').textContent = "-%";
+        if (document.getElementById('rrIndexPercent'))    document.getElementById('rrIndexPercent').innerHTML    = "- / - SKUs";
         renderStockBOChart(0, 0, 0);
         _fcstItems = [];
         _rrItems   = [];
@@ -185,7 +185,7 @@ async function exportStockFCSTToExcel(buyer, items) {
         const now = new Date().toLocaleString();
         buyer = buyer || 'All Buyers';
         window.excelAddTitleBlock(ws,
-            buyer + ' — FCST Coverage | Stock vs 3M Forecast',
+            buyer + ' - FCST Coverage | Stock vs 3M Forecast',
             'Exported: ' + now + '  |  ' + items.length + ' SKUs', 6);
         window.excelAddHeaderRow(ws, ['Item P/N', 'Buyer', 'Stock', '3M FCST', 'Coverage %', 'Status']);
         items.forEach((item, i) => {
@@ -226,7 +226,7 @@ async function exportStockRRToExcel(buyer, items) {
         const now = new Date().toLocaleString();
         buyer = buyer || 'All Buyers';
         window.excelAddTitleBlock(ws,
-            buyer + ' — Stock vs 3M Run Rate Coverage',
+            buyer + ' - Stock vs 3M Run Rate Coverage',
             'Exported: ' + now + '  |  ' + items.length + ' SKUs', 6);
         window.excelAddHeaderRow(ws, ['Item P/N', 'Buyer', 'Stock', '3M Usage', 'Coverage %', 'Status']);
         items.forEach((item, i) => {

@@ -5,7 +5,7 @@
 (function () {
     'use strict';
 
-    const CAT_LIST = ['RSR', 'AIC', 'BPL', 'SCB', 'MLB', 'SWB'];
+    const CAT_LIST = ['RSC', 'AOC', 'BPN', 'SCC', 'MBD', 'NSB'];
     const CM_LABEL = { ALPHA: 'HOPPER', BETA: 'BLACKWELL', GAMMA: 'GRACE', DELTA: 'RUBIN' };
 
     // ---------- helpers ----------
@@ -30,7 +30,7 @@
         for (let i = 1; i <= 6; i++) s += num(r['Overall Forecast M' + i]);
         return s / 6;
     };
-    const catOf = r => { const c = String(r['Category'] || '').toUpperCase(); return c.startsWith('AIC') ? 'AIC' : c; };
+    const catOf = r => { const c = String(r['Category'] || '').toUpperCase(); return c.startsWith('AOC') ? 'AOC' : c; };
     const median = a => {
         if (!a.length) return 0;
         const s = a.slice().sort((x, y) => x - y), m = s.length >> 1;
@@ -77,7 +77,7 @@
         const inScope = scopeBuyers();
     
         const nameEl = document.getElementById('healthChartBuyerName');
-        if (nameEl) nameEl.textContent = selectedBuyer || (inScope.size ? `All Buyers (${inScope.size})` : '—');
+        if (nameEl) nameEl.textContent = selectedBuyer || (inScope.size ? `All Buyers (${inScope.size})` : '-');
     
         const counts = { excess: 0, healthy: 0, less: 0, tooLow: 0 };
         allRows().forEach(row => {
@@ -121,7 +121,7 @@
         const valEl = document.getElementById('healthChartValue');
         const detEl = document.getElementById('healthChartDetail');
         if (valEl) {
-            valEl.textContent = total ? Math.round(counts.healthy / total * 100) + '%' : '—';
+            valEl.textContent = total ? Math.round(counts.healthy / total * 100) + '%' : '-';
             valEl.style.color = '#4e73df';
         }
         if (detEl) detEl.textContent = 'Healthy: ' + counts.healthy + ' | Total: ' + total;
@@ -149,7 +149,7 @@
 
         if ((mode === 'historic6' || mode === 'historic12') && H) {
             const n = mode === 'historic12' ? 12 : 6;
-            const colors = { RSR: '#e74a3b', AIC: '#4e73df', BPL: '#f6c23e', SCB: '#36b9cc', MLB: '#1cc88a', SWB: '#858796' };
+            const colors = { RSC: '#e74a3b', AOC: '#4e73df', BPN: '#f6c23e', SCC: '#36b9cc', MBD: '#1cc88a', NSB: '#858796' };
             const datasets = CAT_LIST.map(c => ({
                 label: c, data: (H[c] || []).slice(-n), borderColor: colors[c], backgroundColor: colors[c],
                 tension: 0.25, pointRadius: 3, borderWidth: 2, fill: false
@@ -163,7 +163,7 @@
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
                         legend: { position: 'bottom' },
-                        title: { display: true, text: `Median DIO trend, ${cmName} — highest: ${top[0]} (${live[top[0]]}d), lowest: ${top[5]} (${live[top[5]]}d)` }
+                        title: { display: true, text: `Median DIO trend, ${cmName} - highest: ${top[0]} (${live[top[0]]}d), lowest: ${top[5]} (${live[top[5]]}d)` }
                     },
                     scales: { y: { title: { display: true, text: 'Median DIO (days)' } } }
                 }
@@ -402,7 +402,7 @@
             .map(r => ({ pn: String(r['Item P/N']).trim(), buyer: String(r['Buyer'] || ''), rr: Math.round(num(r['Monthly Sold RR'])), hist: histFor(r) }));
         rrItems.sort((a, b) => b.rr - a.rr);
 
-        sel.innerHTML = '<option value="">— Choose SKU —</option>' +
+        sel.innerHTML = '<option value="">Choose SKU</option>' +
             rrItems.map(i => `<option value="${i.pn}">${i.pn} (${i.buyer})</option>`).join('');
         sel.onchange = function () { selectItem(this.value); };
 

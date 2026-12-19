@@ -163,7 +163,7 @@ async function exportAgingPOToExcel(items, buyer, today) {
         buyer = buyer || 'All Buyers';
 
         window.excelAddTitleBlock(ws,
-            buyer + ' — Aging POs (> 6 Months)',
+            buyer + ' - Aging POs (> 6 Months)',
             'Exported: ' + now + '  |  ' + items.length + ' POs', 7);
             
         window.excelAddHeaderRow(ws, ['PO#', 'Item P/N', 'Buyer', 'Order Date', 'Months Old', 'Reason', 'Action']);

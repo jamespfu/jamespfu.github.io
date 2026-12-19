@@ -93,8 +93,8 @@ window.renderPOCoverageChart = function(labels, data, title) {
 //     const projectSkus = window.projectSkuSet || new Set();
 
 //     if (currentData.length === 0) {
-//         document.getElementById('poCoverageValue').textContent = "—";
-//         document.getElementById('poCoverageSKUs').textContent = "— SKUs";
+//         document.getElementById('poCoverageValue').textContent = "-";
+//         document.getElementById('poCoverageSKUs').textContent = "- SKUs";
 //         if (!selectedBuyer && typeof renderPOCoverageChart === 'function') renderPOCoverageChart(['No Data'], [0], "Negative PO Coverage");
 //         return;
 //     }
@@ -156,8 +156,8 @@ function calculatePOCoverage() {
     const projectSkus = window.projectSkuSet || new Set();
 
     if (currentData.length === 0) {
-        document.getElementById('poCoverageValue').textContent = "—";
-        document.getElementById('poCoverageSKUs').textContent = "— SKUs";
+        document.getElementById('poCoverageValue').textContent = "-";
+        document.getElementById('poCoverageSKUs').textContent = "- SKUs";
         if (typeof renderPOCoverageChart === 'function') renderPOCoverageChart(['No Data'], [0], "Negative PO Coverage");
         return;
     }
@@ -384,7 +384,7 @@ async function exportPOCoverageToExcel() {
         const col   = _poCoverageColName;
         const now   = new Date().toLocaleString();
 
-        window.excelAddTitleBlock(ws, `${buyer} — PO Coverage | ${col} Negative Values`, `Exported: ${now}  |  ${items.length} SKUs`, 4);
+        window.excelAddTitleBlock(ws, `${buyer} - PO Coverage | ${col} Negative Values`, `Exported: ${now}  |  ${items.length} SKUs`, 4);
         window.excelAddHeaderRow(ws, ['Item P/N', 'Buyer', `${col} Value`, 'Monthly RR']);
 
         items.forEach((item, i) => {

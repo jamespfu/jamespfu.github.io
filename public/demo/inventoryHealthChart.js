@@ -150,7 +150,7 @@
         const detailEl = document.getElementById('healthChartDetail');
         if (valueEl) {
             if (isAggregated) {
-                valueEl.textContent = overallPct != null ? overallPct + '%' : '—';
+                valueEl.textContent = overallPct != null ? overallPct + '%' : '-';
                 valueEl.style.color = overallPct != null && overallPct >= 40 ? '#1cc88a' : '#e74a3b';
             } else {
                 valueEl.textContent = critical;
@@ -160,7 +160,7 @@
         if (detailEl) detailEl.textContent = `Critical: ${critical} | Total SKUs: ${skuCount}`;
         const pctEl = document.getElementById('optimalHealthValue');
         const skuEl = document.getElementById('optimalHealthSKUs');
-        if (pctEl) pctEl.textContent = overallPct != null ? overallPct + '%' : '—%';
+        if (pctEl) pctEl.textContent = overallPct != null ? overallPct + '%' : '-%';
         if (skuEl) skuEl.textContent = `${healthy} / ${skuCount} SKUs`;
     }
 
